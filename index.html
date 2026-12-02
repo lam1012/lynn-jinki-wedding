@@ -879,9 +879,9 @@
 
         <div>
           <label id="lblWishes" class="block font-serif-title text-[11px] tracking-wider uppercase mb-1.5 font-bold" for="wishes">
-            給新人的留言 / A note for Lynn & Jinki *
+            給新人的留言（選填） / A note for Lynn &amp; Jinki (Optional)
           </label>
-          <textarea id="wishes" required rows="3" placeholder="Congrats, questions or warm wishes are all welcome..." 
+          <textarea id="wishes" rows="3" placeholder="Congrats, questions or warm wishes are all welcome..." 
                     class="w-full px-4 py-3 rounded-xl bg-white/95 border border-[#d4af37]/35 text-xs focus:outline-none shadow-sm"></textarea>
         </div>
 
@@ -1436,7 +1436,7 @@
         optDietOther: '其他 / Others (請註明)',
         lblDietaryOther: '請註明飲食需求或過敏食材 / Please specify *',
         dietOtherPh: '例如：不吃牛、海鮮過敏、清真、兒童餐…',
-        lblWishes: '給新人的留言 / A note for Lynn & Jinki *',
+        lblWishes: '給新人的留言（選填） / A note for Lynn & Jinki (Optional)',
         btnSubmitRsvp: 'Send RSVP & Wishes / 送出回條',
         guestbookTitle: '賓客祝福留言簿 (Guestbook)',
         navHome: 'Home', navCouple: 'Couple', navSchedule: 'Schedule', navJeju: 'Jeju', navRsvp: 'RSVP'
@@ -1536,7 +1536,7 @@
         optDietOther: 'Others (please specify)',
         lblDietaryOther: 'Please specify dietary requirements *',
         dietOtherPh: 'e.g. No beef, seafood allergy, halal, kids meal...',
-        lblWishes: 'A note for Lynn & Jinki *',
+        lblWishes: 'A note for Lynn & Jinki (Optional)',
         btnSubmitRsvp: 'Send RSVP & Wishes',
         guestbookTitle: 'Guestbook Wishes Wall',
         navHome: 'Home', navCouple: 'Couple', navSchedule: 'Schedule', navJeju: 'Jeju', navRsvp: 'RSVP'
@@ -1636,7 +1636,7 @@
         optDietOther: '기타 (직접 입력)',
         lblDietaryOther: '기타 식단 또는 알레르기 사항을 입력해주세요 *',
         dietOtherPh: '예: 해산물 알레르기, 소고기 제외, 유아식 등',
-        lblWishes: '신랑 신부에게 전하는 축하 말씀 *',
+        lblWishes: '신랑 신부에게 전하는 축하 말씀 (선택)',
         btnSubmitRsvp: '참석 여부 및 메시지 전송 (Send RSVP)',
         guestbookTitle: '하객 축하 방명록 (Guestbook)',
         navHome: '홈', navCouple: '신랑신부', navSchedule: '식순', navJeju: '제주가이드', navRsvp: '참석회신'
@@ -3372,7 +3372,7 @@
       const wishes = document.getElementById('wishes').value.trim();
       const isAttending = attendanceEl.value === 'yes';
 
-      if (!name || !wishes) return;
+      if (!name) return;
 
       let selectedActs = [];
       let badgeText = '';
@@ -3399,11 +3399,17 @@
         companion: isAttending ? Array.from(document.querySelectorAll('#companionExtraList .companion-row')).map((row, idx) => {
           const nameVal = row.querySelector('.companion-name-input')?.value.trim() || '';
           const dietSel = row.querySelector('.companion-diet-select')?.value || 'none';
+          if (!nameVal && dietSel === 'none') return '';
+          return nameVal || `Companion ${idx + 1}`;
+        }).filter(Boolean).join(', ') : '',
+        companionDietary: isAttending ? Array.from(document.querySelectorAll('#companionExtraList .companion-row')).map((row, idx) => {
+          const nameVal = row.querySelector('.companion-name-input')?.value.trim() || '';
+          const dietSel = row.querySelector('.companion-diet-select')?.value || 'none';
           const dietOther = row.querySelector('.companion-diet-other')?.value.trim() || '';
-          const dietText = dietSel === 'others' ? (dietOther ? `Others: ${dietOther}` : 'Others') : (dietSel !== 'none' ? dietSel : '');
-          if (!nameVal && !dietText) return '';
+          if (!nameVal && dietSel === 'none') return '';
           const label = nameVal || `Companion ${idx + 1}`;
-          return dietText ? `${label} (${dietText})` : label;
+          const dietText = dietSel === 'others' ? (dietOther ? `Others: ${dietOther}` : 'Others') : dietSel;
+          return `${label}: ${dietText}`;
         }).filter(Boolean).join(' | ') : '',
         dietary: dietaryEl.value === 'others'
           ? ('Others: ' + (dietaryOtherEl ? dietaryOtherEl.value.trim() : ''))
@@ -3421,17 +3427,19 @@
         }).catch(() => {});
       }
 
-      try {
-        let current = [];
-        const raw = localStorage.getItem('wedding_wishes_lynn_jinki');
-        if (raw) current = JSON.parse(raw);
-        else current = [...defaultWishes];
-        current.unshift(newWish);
-        localStorage.setItem('wedding_wishes_lynn_jinki', JSON.stringify(current));
-      } catch (err) {}
+      if (wishes) {
+        try {
+          let current = [];
+          const raw = localStorage.getItem('wedding_wishes_lynn_jinki');
+          if (raw) current = JSON.parse(raw);
+          else current = [...defaultWishes];
+          current.unshift(newWish);
+          localStorage.setItem('wedding_wishes_lynn_jinki', JSON.stringify(current));
+        } catch (err) {}
 
-      loadWishes(true);
-      setTimeout(() => loadWishes(), 1800);
+        loadWishes(true);
+        setTimeout(() => loadWishes(), 1800);
+      }
       document.getElementById('rsvpForm').reset();
       if (companionExtraList) {
         const allRows = companionExtraList.querySelectorAll('.companion-row');
